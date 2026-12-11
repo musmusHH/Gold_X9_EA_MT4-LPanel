@@ -2212,7 +2212,7 @@ void X9UpdateClock()
             m_x9_rep_play = false;
            }
          X9RenderReplayCursor();
-         X9RenderChartHeader(m_x9_cx0, m_x9_hdr_y, m_x9_cx1 - m_x9_cx0, m_x9_hdr_h);
+         RenderChartHeader(m_x9_cx0, m_x9_hdr_y, m_x9_cx1 - m_x9_cx0, m_x9_hdr_h);
         }
      }
    if(m_x9_rep)
