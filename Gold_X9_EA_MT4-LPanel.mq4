@@ -127,8 +127,8 @@ extern int              InpPaPanelY            = 0;              // Profit Analy
 extern bool             InpPaShowPeriodStats   = true;           // Profit Analyser: Day/Week/Month/Total Analytics Block
 extern bool             InpShowCandleCountdown = true;           // Candle Countdown Box (Solid Raised, Follows Current Candle)
 extern string           InpHeader0b            = "--- Image Skin (3D Bitmap UI) ---";
-extern bool             InpUseImageSkin        = false;          // Use Image Skin (copy assets to MQL4\Images\GoldX9 first)
-extern string           InpSkinFolder          = "";             // Sub-folder inside MQL4\Images ("" = Images root)
+extern bool             InpUseImageSkin        = true;          // Use Image Skin (copy assets to MQL4\Images\GoldX9 first)
+extern string           InpSkinFolder          = "GoldX9/";             // Sub-folder inside MQL4\Images ("" = Images root)
 extern string           InpSkinExt             = ".bmp";          // Skin File Format (.bmp is native for MT4)
 extern bool             InpSkinButtonHover     = true;           // Highlight Buttons on Mouse Hover
 extern color            InpCountdownBgColor    = C'20,24,36';    // Countdown Box Background
@@ -566,6 +566,7 @@ int OnInit()
    m_last_chart_w = (int)ChartGetInteger(0, CHART_WIDTH_IN_PIXELS, 0);
    m_last_chart_h = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS, 0);
    m_lay_bot      = 0;                 // force the shared layout to be computed
+   X9ApplyChartChrome();               // hide native OHLC + scales; custom scales own the window
    LayoutRecalc();
 
    bool can_render = (!IsTesting() || IsVisualMode());
@@ -2115,7 +2116,14 @@ string SkinPath(string file)
    if(p > 0) base = StringSubstr(base, 0, p);
    p = StringFind(base, ".bmp");
    if(p > 0) base = StringSubstr(base, 0, p);
-   return InpSkinFolder + base + InpSkinExt;
+   string folder = InpSkinFolder;
+   if(StringLen(folder) > 0)
+     {
+      string tail = StringSubstr(folder, StringLen(folder) - 1);
+      if(tail != "/" && tail != "\\")
+         folder += "/";
+     }
+   return folder + base + InpSkinExt;
   }
 
 //--- one-time wipe of the vector HUD so bitmaps are built clean

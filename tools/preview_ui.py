@@ -586,9 +586,9 @@ def render_trades(c, m, d):
     c.txt("Ticket", x0 + 6, hy + 3, hc, 7, bold=True)
     c.txt("Type", x0 + int(iw * 0.21), hy + 3, hc, 7, bold=True)
     c.txt("Lots", x0 + int(iw * 0.33), hy + 3, hc, 7, bold=True)
-    c.txt("Open Price", x0 + int(iw * 0.58), hy + 3, hc, 7, bold=True, anchor="ra")
-    c.txt("SL", x0 + int(iw * 0.73), hy + 3, hc, 7, bold=True, anchor="ra")
-    c.txt("TP", x0 + int(iw * 0.86), hy + 3, hc, 7, bold=True, anchor="ra")
+    c.txt("Open Price", x0 + int(iw * 0.52), hy + 3, hc, 7, bold=True, anchor="ra")
+    c.txt("SL", x0 + int(iw * 0.68), hy + 3, hc, 7, bold=True, anchor="ra")
+    c.txt("TP", x0 + int(iw * 0.82), hy + 3, hc, 7, bold=True, anchor="ra")
     c.txt("Profit", x0 + iw - 6, hy + 3, hc, 7, bold=True, anchor="ra")
 
     row_top = hy + 16
@@ -601,9 +601,9 @@ def render_trades(c, m, d):
         c.txt(f"#{t['tk']}", x0 + 6, ry + 4, TEXT, 7, mono=True)
         c.txt(t["tp"], x0 + int(iw * 0.21), ry + 4, tc, 7, bold=True)
         c.txt(f"{t['lots']:.2f}", x0 + int(iw * 0.33), ry + 4, TEXT, 7, mono=True)
-        c.txt(f"{t['op']:.2f}", x0 + int(iw * 0.58), ry + 4, TEXT, 7, mono=True, anchor="ra")
-        c.txt(f"{t['sl']:.2f}", x0 + int(iw * 0.73), ry + 4, TEXT, 7, mono=True, anchor="ra")
-        c.txt(f"{t['tp_']:.2f}", x0 + int(iw * 0.86), ry + 4, TEXT, 7, mono=True, anchor="ra")
+        c.txt(f"{t['op']:.2f}", x0 + int(iw * 0.52), ry + 4, TEXT, 6, mono=True, anchor="ra")
+        c.txt(f"{t['sl']:.2f}", x0 + int(iw * 0.68), ry + 4, TEXT, 6, mono=True, anchor="ra")
+        c.txt(f"{t['tp_']:.2f}", x0 + int(iw * 0.82), ry + 4, TEXT, 6, mono=True, anchor="ra")
         c.txt("+$" + money(t["pf"]), x0 + iw - 6, ry + 4, GREEN, 7, bold=True, mono=True, anchor="ra")
 
 
@@ -623,9 +623,9 @@ def render_strategies(c, m, d):
     c.txt("Pending", x0 + int(iw * 0.235), hy + 7, hc, 7, bold=True, anchor="mm")
     c.txt("Buy", x0 + int(iw * 0.335), hy + 7, hc, 7, bold=True, anchor="mm")
     c.txt("Sell", x0 + int(iw * 0.435), hy + 7, hc, 7, bold=True, anchor="mm")
-    c.txt("Entry", x0 + int(iw * 0.645), hy + 3, hc, 7, bold=True, anchor="ra")
-    c.txt("SL", x0 + int(iw * 0.795), hy + 3, hc, 7, bold=True, anchor="ra")
-    tp_hdr_r = min(x0 + int(iw * 0.905), x0 + iw - 4 - 36)
+    c.txt("Entry", x0 + int(iw * 0.600), hy + 3, hc, 7, bold=True, anchor="ra")
+    c.txt("SL", x0 + int(iw * 0.760), hy + 3, hc, 7, bold=True, anchor="ra")
+    tp_hdr_r = min(x0 + int(iw * 0.890), x0 + iw - 4 - 36)
     c.txt("TP", tp_hdr_r, hy + 3, hc, 7, bold=True, anchor="ra")
     c.txt("Status", x0 + iw - 4, hy + 3, hc, 7, bold=True, anchor="ra")
 
@@ -637,9 +637,9 @@ def render_strategies(c, m, d):
     c_pend = x0 + int(iw * 0.235)
     c_buy = x0 + int(iw * 0.335)
     c_sell = x0 + int(iw * 0.435)
-    c_ent = x0 + int(iw * 0.645)
-    c_sl = x0 + int(iw * 0.795)
-    c_tp = x0 + int(iw * 0.905)
+    c_ent = x0 + int(iw * 0.600)
+    c_sl = x0 + int(iw * 0.760)
+    c_tp = x0 + int(iw * 0.890)
     c_st = x0 + iw - 4
 
     for i, (tf, pend, buy, sell, ent, sl, tp, st) in enumerate(d["strats"]):

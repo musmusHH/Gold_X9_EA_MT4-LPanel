@@ -299,6 +299,23 @@ void X9ResetBtnState(string name)
       ObjectSetInteger(0, name, OBJPROP_STATE, false);
   }
 
+//--- outline-only rect (transparent center) for active-state highlights
+void X9Outline(string pfx, int x, int y, int w, int h, color clr)
+  {
+   X9Rect(pfx + "T", x, y, w, 1, clr, clr);
+   X9Rect(pfx + "B", x, y + h - 1, w, 1, clr, clr);
+   X9Rect(pfx + "L", x, y, 1, h, clr, clr);
+   X9Rect(pfx + "R", x + w - 1, y, 1, h, clr, clr);
+  }
+
+//--- hide native chart chrome so the dashboard owns the whole window
+void X9ApplyChartChrome()
+  {
+   ChartSetInteger(0, CHART_SHOW_OHLC, false);
+   ChartSetInteger(0, CHART_SHOW_PRICE_SCALE, false);
+   ChartSetInteger(0, CHART_SHOW_DATE_SCALE, false);
+  }
+
 //+------------------------------------------------------------------+
 //| LAYOUT - normalized proportions of the reference canvas           |
 //+------------------------------------------------------------------+
@@ -745,9 +762,9 @@ void RenderOpenTrades(int x, int y, int w, int h)
    X9Txt(StringFormat("%sTh0", GUI_PREFIX), "Ticket",    x0 + 6,  hy + 3, hc, 7, true, "Segoe UI");
    X9Txt(StringFormat("%sTh1", GUI_PREFIX), "Type",      x0 + (int)(iw * 0.21), hy + 3, hc, 7, true, "Segoe UI");
    X9Txt(StringFormat("%sTh2", GUI_PREFIX), "Lots",      x0 + (int)(iw * 0.33), hy + 3, hc, 7, true, "Segoe UI");
-   X9TxtR(StringFormat("%sTh3", GUI_PREFIX), "Open Price", x0 + (int)(iw * 0.58), hy + 3, hc, 7, true, "Segoe UI");
-   X9TxtR(StringFormat("%sTh4", GUI_PREFIX), "SL",        x0 + (int)(iw * 0.73), hy + 3, hc, 7, true, "Segoe UI");
-   X9TxtR(StringFormat("%sTh5", GUI_PREFIX), "TP",        x0 + (int)(iw * 0.86), hy + 3, hc, 7, true, "Segoe UI");
+   X9TxtR(StringFormat("%sTh3", GUI_PREFIX), "Open Price", x0 + (int)(iw * 0.52), hy + 3, hc, 7, true, "Segoe UI");
+   X9TxtR(StringFormat("%sTh4", GUI_PREFIX), "SL",        x0 + (int)(iw * 0.68), hy + 3, hc, 7, true, "Segoe UI");
+   X9TxtR(StringFormat("%sTh5", GUI_PREFIX), "TP",        x0 + (int)(iw * 0.82), hy + 3, hc, 7, true, "Segoe UI");
    X9TxtR(StringFormat("%sTh6", GUI_PREFIX), "Profit",    x0 + iw - 6, hy + 3, hc, 7, true, "Segoe UI");
 
    int row_top = hy + 16;
@@ -807,11 +824,11 @@ void RenderOpenTrades(int x, int y, int w, int h)
       X9Txt(rp + "_Tk", StringFormat("#%d", tickets[r]), x0 + 6, ry + 4, X9C_TEXT, 7, false, "Consolas");
       X9Txt(rp + "_Ty", is_buy ? "BUY" : "SELL", x0 + (int)(iw * 0.21), ry + 4, tc, 7, true, "Segoe UI");
       X9Txt(rp + "_Lo", DoubleToString(lots[r], 2), x0 + (int)(iw * 0.33), ry + 4, X9C_TEXT, 7, false, "Consolas");
-      X9TxtR(rp + "_Op", DoubleToString(openp[r], Digits), x0 + (int)(iw * 0.58), ry + 4, X9C_TEXT, 7, false, "Consolas");
-      X9TxtR(rp + "_Sl", (slp[r] > 0.0 ? DoubleToString(slp[r], Digits) : "-"), x0 + (int)(iw * 0.73), ry + 4, X9C_TEXT, 7, false, "Consolas");
-      X9TxtR(rp + "_Tp", (tpp[r] > 0.0 ? DoubleToString(tpp[r], Digits) : "-"), x0 + (int)(iw * 0.86), ry + 4, X9C_TEXT, 7, false, "Consolas");
+      X9TxtR(rp + "_Op", DoubleToString(openp[r], Digits), x0 + (int)(iw * 0.52), ry + 4, X9C_TEXT, 6, false, "Consolas");
+      X9TxtR(rp + "_Sl", (slp[r] > 0.0 ? DoubleToString(slp[r], Digits) : "-"), x0 + (int)(iw * 0.68), ry + 4, X9C_TEXT, 6, false, "Consolas");
+      X9TxtR(rp + "_Tp", (tpp[r] > 0.0 ? DoubleToString(tpp[r], Digits) : "-"), x0 + (int)(iw * 0.82), ry + 4, X9C_TEXT, 6, false, "Consolas");
       color pc = (prof[r] > 0.005) ? X9C_GREEN : ((prof[r] < -0.005) ? X9C_RED : X9C_MUTED);
-      X9TxtR(pf_name(rp), (prof[r] >= 0.0 ? "+" : "-") + "$" + X9Money(MathAbs(prof[r])), x0 + iw - 6, ry + 4, pc, 7, true, "Consolas");
+      X9TxtR(pf_name(rp), (prof[r] >= 0.0 ? "+" : "-") + "$" + X9Money(MathAbs(prof[r])), x0 + iw - 6, ry + 4, pc, 6, true, "Consolas");
      }
    for(int r2 = shown; r2 < 12; r2++)
       ObjectsDeleteAll(0, StringFormat("%sR%d", GUI_PREFIX, r2));
@@ -849,9 +866,9 @@ void RenderStrategiesTable(int x, int y, int w, int h)
    int c_pend = x0 + (int)(iw * 0.235);   // center
    int c_buy  = x0 + (int)(iw * 0.335);   // center
    int c_sell = x0 + (int)(iw * 0.435);   // center
-   int c_ent  = x0 + (int)(iw * 0.645);   // right
-   int c_sl   = x0 + (int)(iw * 0.795);   // right
-   int c_tp   = x0 + (int)(iw * 0.905);   // right
+   int c_ent  = x0 + (int)(iw * 0.600);   // right (fs6 values: 8-9 char prices)
+   int c_sl   = x0 + (int)(iw * 0.760);   // right
+   int c_tp   = x0 + (int)(iw * 0.890);   // right
    int c_st   = x0 + iw - 4;              // right
 
    color hc = X9C_DIM;
@@ -920,11 +937,11 @@ void RenderStrategiesTable(int x, int y, int w, int h)
 
       //--- entry / SL / TP from the live order of this strategy
       bool has_any = (ent > 0.0);
-      X9TxtR(StringFormat("%sE", rp), has_any ? DoubleToString(ent, Digits) : "-", c_ent, ty, has_any ? X9C_TEXT : X9C_DIM, 7, false, "Consolas");
+      X9TxtR(StringFormat("%sE", rp), has_any ? DoubleToString(ent, Digits) : "-", c_ent, ty, has_any ? X9C_TEXT : X9C_DIM, 6, false, "Consolas");
       if(has_any && sl > 0.0)
         {
          ObjectDelete(0, StringFormat("%sSx", rp));
-         X9TxtR(StringFormat("%sS", rp), DoubleToString(sl, Digits), c_sl, ty, X9C_TEXT, 7, false, "Consolas");
+         X9TxtR(StringFormat("%sS", rp), DoubleToString(sl, Digits), c_sl, ty, X9C_TEXT, 6, false, "Consolas");
         }
       else if(has_any)
         {
@@ -940,7 +957,7 @@ void RenderStrategiesTable(int x, int y, int w, int h)
          ObjectDelete(0, StringFormat("%sSx", rp));
         }
       X9TxtR(StringFormat("%sP", rp), (has_any && tp > 0.0) ? DoubleToString(tp, Digits) : "-", c_tp, ty,
-             (has_any && tp > 0.0) ? X9C_TEXT : X9C_DIM, 7, false, "Consolas");
+             (has_any && tp > 0.0) ? X9C_TEXT : X9C_DIM, 6, false, "Consolas");
 
       //--- status word mapped from the live strategy state
       string st_label; color st_clr; double st_pl = 0.0;
@@ -1219,11 +1236,16 @@ void RenderChartControls(int x, int y, int w, int h)
          X9TxtC(GUI_PREFIX + tgn[t] + "T", tgc[t], bx + tg_w / 2, gy + 31, X9C_TEXT, 7, false, "Segoe UI");
       else
          ObjectDelete(0, GUI_PREFIX + tgn[t] + "T");
-      //--- active state = gold outline over the bitmap
+      //--- active state = gold outline only (never cover the bitmap/caption)
       if(tgv[t])
-         X9Rect(GUI_PREFIX + tgn[t] + "Act", bx, gy, tg_w, 38, C'0,0,0', X9C_GOLD);
+         X9Outline(GUI_PREFIX + tgn[t] + "Act", bx, gy, tg_w, 38, X9C_GOLD);
       else
-         ObjectDelete(0, GUI_PREFIX + tgn[t] + "Act");
+        {
+         ObjectDelete(0, GUI_PREFIX + tgn[t] + "ActT");
+         ObjectDelete(0, GUI_PREFIX + tgn[t] + "ActB");
+         ObjectDelete(0, GUI_PREFIX + tgn[t] + "ActL");
+         ObjectDelete(0, GUI_PREFIX + tgn[t] + "ActR");
+        }
      }
 
    //--- divider after the toggle group
@@ -1340,13 +1362,23 @@ void RenderCommandDock(int x, int y, int w, int h)
 
    //--- active pause indicator
    if(m_user_paused)
-      X9Rect(GUI_PREFIX + "DkPauseAct", bx0 + 6 * (bw + bgap), by, bw, bh, C'0,0,0', X9C_AMBER);
+      X9Outline(GUI_PREFIX + "DkPauseAct", bx0 + 6 * (bw + bgap), by, bw, bh, X9C_AMBER);
    else
-      ObjectDelete(0, GUI_PREFIX + "DkPauseAct");
+     {
+      ObjectDelete(0, GUI_PREFIX + "DkPauseActT");
+      ObjectDelete(0, GUI_PREFIX + "DkPauseActB");
+      ObjectDelete(0, GUI_PREFIX + "DkPauseActL");
+      ObjectDelete(0, GUI_PREFIX + "DkPauseActR");
+     }
    if(m_daily_halted || m_total_halted)
-      X9Rect(GUI_PREFIX + "DkResetAct", bx0 + 8 * (bw + bgap), by, bw, bh, C'0,0,0', X9C_RED);
+      X9Outline(GUI_PREFIX + "DkResetAct", bx0 + 8 * (bw + bgap), by, bw, bh, X9C_RED);
    else
-      ObjectDelete(0, GUI_PREFIX + "DkResetAct");
+     {
+      ObjectDelete(0, GUI_PREFIX + "DkResetActT");
+      ObjectDelete(0, GUI_PREFIX + "DkResetActB");
+      ObjectDelete(0, GUI_PREFIX + "DkResetActL");
+      ObjectDelete(0, GUI_PREFIX + "DkResetActR");
+     }
   }
 
 //+------------------------------------------------------------------+
@@ -1888,15 +1920,20 @@ void RenderEquityCurvePanel()
    X9Txt(GUI_EQ_PREFIX + "Lg1", "Equity", lg_x + 12, ey + 11, X9C_TEXT, 7, false, "Segoe UI");
    X9Txt(GUI_EQ_PREFIX + "Lg2", "HWM", lg_x + 86, ey + 11, m_eq_show_hwm ? X9C_GOLD : X9C_DIM, 7, false, "Segoe UI");
 
-   //--- geometry
+   //--- geometry: raster canvas is FIXED (Eq* pixel helpers index EQ_BMP_W/H);
+   //--- the bitmap label is stretched to the panel slot (display size)
    int pad_r = 54;
    int pad_b = 20;
    int plot_pad_t = 10;
    int canvas_y = ey + 30;
-   int bh = eh - 30 - 42;                    // header + button row
-   if(bh < 70) bh = 70;
-   int bw = ew;
+   int dw = ew;                              // display width
+   int dh = eh - 30 - 42;                    // display height (header + button row)
+   if(dh < 70) dh = 70;
    int canvas_x = ex;
+   int rw_r = EQ_BMP_W;
+   int rh_r = EQ_BMP_H;
+   double sx = (double)dw / (double)rw_r;
+   double sy = (double)dh / (double)rh_r;
 
    //--- filter slice (ALL or TODAY)
    datetime day_start = iTime(Symbol(), PERIOD_D1, 0);
@@ -1975,11 +2012,25 @@ void RenderEquityCurvePanel()
      {
       v_min -= span * 0.10; v_max += span * 0.10;
      }
+   //--- snap the padded range to a nice grid so labels land on round numbers
+   double step1 = 0.0;
+   double rstep = (v_max - v_min) / 4.0;
+   if(rstep > 0.0)
+     {
+      double mag = MathPow(10.0, MathFloor(MathLog10(rstep)));
+      if(mag <= 0.0) mag = 1.0;
+      double nrm = rstep / mag;
+      step1 = mag * ((nrm < 1.5) ? 1.0 : ((nrm < 3.5) ? 2.0 : ((nrm < 7.5) ? 5.0 : 10.0)));
+      v_max = MathCeil(v_max / step1) * step1;
+      v_min = MathFloor(v_min / step1) * step1;
+      if(v_max - v_min < step1)
+         v_max = v_min + step1;
+     }
    double net_gain = cur_eq - start_eq;
    bool   is_up = (net_gain >= 0.0);
 
-   //--- resize pixel buffer + rasterize
-   int need = bw * bh;
+   //--- resize pixel buffer + rasterize (fixed raster size)
+   int need = rw_r * rh_r;
    if(ArraySize(m_eq_pixels) != need)
       ArrayResize(m_eq_pixels, need);
 
@@ -1994,14 +2045,18 @@ void RenderEquityCurvePanel()
 
    int plot_x = 8;
    int plot_y = plot_pad_t;
-   int plot_w = bw - pad_r - plot_x;
-   int plot_h = bh - pad_b - plot_y;
+   int plot_w = rw_r - pad_r - plot_x;
+   int plot_h = rh_r - pad_b - plot_y;
    if(plot_w < 20 || plot_h < 20) { plot_w = 20; plot_h = 20; }
 
    EqClearCanvas(argb_bg);
-   EqDrawRectOutline(0, 0, bw, bh, argb_border);
+   EqDrawRectOutline(0, 0, rw_r, rh_r, argb_border);
 
    int grid_steps = 4;
+   if(step1 > 0.0)
+      grid_steps = (int)MathRound((v_max - v_min) / step1);
+   if(grid_steps < 2) grid_steps = 2;
+   if(grid_steps > 12) grid_steps = 12;
    for(int g = 0; g <= grid_steps; g++)
      {
       int gy2 = plot_y + (int)MathRound(((double)g / (double)grid_steps) * (double)plot_h);
@@ -2067,7 +2122,7 @@ void RenderEquityCurvePanel()
 
    //--- upload canvas
    string bmp_name = GUI_EQ_PREFIX + "Canvas";
-   if(ResourceCreate(m_eq_res_name, m_eq_pixels, (uint)bw, (uint)bh, 0, 0, (uint)bw, COLOR_FORMAT_ARGB_NORMALIZE))
+   if(ResourceCreate(m_eq_res_name, m_eq_pixels, (uint)rw_r, (uint)rh_r, 0, 0, (uint)rw_r, COLOR_FORMAT_ARGB_NORMALIZE))
      {
       if(ObjectFind(0, bmp_name) < 0)
         {
@@ -2079,8 +2134,8 @@ void RenderEquityCurvePanel()
         }
       ObjectSetInteger(0, bmp_name, OBJPROP_XDISTANCE, canvas_x);
       ObjectSetInteger(0, bmp_name, OBJPROP_YDISTANCE, canvas_y);
-      ObjectSetInteger(0, bmp_name, OBJPROP_XSIZE, bw);
-      ObjectSetInteger(0, bmp_name, OBJPROP_YSIZE, bh);
+      ObjectSetInteger(0, bmp_name, OBJPROP_XSIZE, dw);
+      ObjectSetInteger(0, bmp_name, OBJPROP_YSIZE, dh);
       ObjectSetString(0, bmp_name, OBJPROP_BMPFILE, 0, m_eq_res_name);
       ObjectSetString(0, bmp_name, OBJPROP_BMPFILE, 1, m_eq_res_name);
      }
@@ -2091,7 +2146,8 @@ void RenderEquityCurvePanel()
       int gy3 = plot_y + (int)MathRound(((double)g2 / (double)grid_steps) * (double)plot_h);
       double gv = v_max - ((double)g2 / (double)grid_steps) * (v_max - v_min);
       X9TxtR(StringFormat("%sYT%d", GUI_EQ_PREFIX, g2), X9EqNum(gv),
-             canvas_x + plot_x + plot_w + 48, canvas_y + gy3 - 5, X9C_MUTED, 7, false, "Consolas");
+             canvas_x + (int)MathRound((double)(plot_x + plot_w + 48) * sx),
+             canvas_y + (int)MathRound((double)gy3 * sy) - 5, X9C_MUTED, 7, false, "Consolas");
      }
    ObjectDelete(0, GUI_EQ_PREFIX + "LiveTag");
    ObjectDelete(0, GUI_EQ_PREFIX + "LiveTagT");
@@ -2105,14 +2161,15 @@ void RenderEquityCurvePanel()
       MqlDateTime md;
       TimeToStruct(dt2, md);
       string dtxt = StringFormat("%s %02d", emons[md.mon - 1], md.day);
-      int lxx = canvas_x + plot_x + (int)MathRound((double)d / 3.0 * (double)plot_w);
+      int lxx = canvas_x + (int)MathRound(((double)plot_x + (double)d / 3.0 * (double)plot_w) * sx);
+      int lyy = canvas_y + dh;
       if(d == 0)
-         X9Txt(StringFormat("%sX%d", GUI_EQ_PREFIX, d), dtxt, lxx, canvas_y + bh - 15, X9C_MUTED, 7, false, "Consolas");
+         X9Txt(StringFormat("%sX%d", GUI_EQ_PREFIX, d), dtxt, lxx, lyy - 15, X9C_MUTED, 7, false, "Consolas");
       else
          if(d == 3)
-            X9TxtR(StringFormat("%sX%d", GUI_EQ_PREFIX, d), dtxt, canvas_x + plot_x + plot_w, canvas_y + bh - 15, X9C_MUTED, 7, false, "Consolas");
+            X9TxtR(StringFormat("%sX%d", GUI_EQ_PREFIX, d), dtxt, canvas_x + (int)MathRound((double)(plot_x + plot_w) * sx), lyy - 15, X9C_MUTED, 7, false, "Consolas");
          else
-            X9TxtC(StringFormat("%sX%d", GUI_EQ_PREFIX, d), dtxt, lxx, canvas_y + bh - 9, X9C_MUTED, 7, false, "Consolas");
+            X9TxtC(StringFormat("%sX%d", GUI_EQ_PREFIX, d), dtxt, lxx, lyy - 9, X9C_MUTED, 7, false, "Consolas");
      }
 
    //--- bottom control row: ALL / TODAY / HWM + focus button
